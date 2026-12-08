@@ -109,15 +109,25 @@ export const ServerSetupHub: React.FC = () => {
     'title MastiBase Computer Server (Local Disk Edition)',
     'setlocal enabledelayedexpansion',
     '',
+    'set "PATH=%~dp0;%~dp0nodejs;C:\\nodejs;C:\\Program Files\\nodejs;%PATH%"',
+    '',
     'where node >nul 2>nul',
     'if errorlevel 1 (',
     '  echo [ERROR] Node.js computer me install nahi hai!',
-    '  echo Pehle Node.js install karein, phir dubara chalayein.',
+    '  echo Windows 7 ke liye VxKex + Node.js ya Node-Legacy Win7 ZIP use karein.',
     '  pause',
     '  exit /b 1',
     ')',
     '',
     'set NODE_SKIP_PLATFORM_CHECK=1',
+    'node -v >nul 2>nul',
+    'if errorlevel 1 (',
+    '  echo [ERROR] node.exe Windows 7 KERNEL32.dll error de raha hai!',
+    '  echo VxKex install karke node.exe Properties me Enable VxKex tick karein.',
+    '  pause',
+    '  exit /b 1',
+    ')',
+    '',
     `set PORT=${safePort}`,
     'set HOST=0.0.0.0',
     `set MASTIBASE_STORAGE_MODE=${safeMode}`,
@@ -130,7 +140,7 @@ export const ServerSetupHub: React.FC = () => {
     'if not exist "%~dp0node_modules" (',
     '  echo [MastiBase] Pehli baar setup ho raha hai (npm install)...',
     '  pushd "%~dp0"',
-    '  call npm install',
+    '  call npm install --no-audit --no-fund',
     '  popd',
     '  if errorlevel 1 (',
     '    pause',
@@ -429,20 +439,34 @@ export const ServerSetupHub: React.FC = () => {
           </h3>
 
           <ol className="space-y-3 text-xs text-slate-300">
-            <li className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-              <div className="font-bold text-white">Step 1: Node.js Install Karein</div>
+            <li className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+              <div className="font-bold text-white">Step 1: Node.js + Windows 7 Fix (KERNEL32 Error Solution)</div>
               <p className="text-slate-400">
-                Windows 10/11 par official Node.js install karein. Agar <strong>Windows 7</strong> hai to Node.js v20 ZIP download karke <code className="text-cyan-300">C:\nodejs</code> mein extract karein:
+                Windows 10/11 par official Node.js seedha chal jata hai. <strong>Windows 7</strong> par official Node v20 mein <code className="text-rose-300">GetSystemTimePreciseAsFileTime</code> error aata hai — isse fix karne ke liye:
               </p>
-              <a
-                href="https://nodejs.org/dist/v20.18.0/node-v20.18.0-win-x64.zip"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-cyan-400 hover:underline font-semibold"
-              >
-                <span>Download Windows 7 Node v20 ZIP</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
+              <div className="flex flex-wrap gap-3 pt-0.5">
+                <a
+                  href="https://github.com/i486/VxKex/releases"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-cyan-400 hover:underline font-semibold"
+                >
+                  <span>1. VxKex Install Karein (Win7 Fix)</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+                <a
+                  href="https://github.com/Alex313031/node-legacy/releases"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-emerald-400 hover:underline font-semibold"
+                >
+                  <span>2. Node-Legacy Win7 ZIP</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+              <p className="text-[11px] text-slate-400">
+                VxKex install karke <code className="text-cyan-300">node.exe</code> par Right-Click → Properties → <strong>VxKex</strong> tab → <strong>Enable VxKex for this program</strong> tick karein.
+              </p>
             </li>
 
             <li className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
