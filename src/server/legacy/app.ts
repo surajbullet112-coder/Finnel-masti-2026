@@ -13,6 +13,7 @@ import hlsRouter from './routes/hls';
 import challengesRouter from './routes/challenges';
 import { db } from './db';
 import { authenticate, getTrustedBaseUrl, requireAdmin } from './middleware/auth';
+import { getLocalStateFile, getLocalUploadsDir, getStorageRootDir } from './storagePaths';
 
 
 
@@ -229,6 +230,20 @@ app.get(['/api/v1/updated-files', '/api/updated-files'], authenticate, requireAd
     totalFiles: files.length,
     files,
     updatedCategories: UPDATED_FILES_CATEGORIES,
+  });
+});
+
+// Admin-only Server Storage & Self-Hosting Status Endpoint
+app.get('/api/v1/system/storage-info', authenticate, requireAdmin, (req, res) => {
+  const storageMode = (process.env['MASTIBASE_STORAGE_MODE'] || 'auto').trim().toLowerCase() === 'local' ? 'local' : 'auto';
+  return res.status(200).json({
+    success: true,
+    storageMode,
+    localDiskRoot: getStorageRootDir(),
+    localUploadsDir: getLocalUploadsDir(),
+    localStateFile: getLocalStateFile(),
+    publicUrl: getTrustedBaseUrl(req),
+    supabaseConfigured: Boolean(process.env['SUPABASE_URL'] && process.env['SUPABASE_SERVICE_ROLE_KEY']),
   });
 });
 

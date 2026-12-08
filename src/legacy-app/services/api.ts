@@ -1127,6 +1127,13 @@ export const api = {
       headers: getAuthHeaders()
     });
     return parseSafeJson(res);
+  },
+
+  getSystemStorageInfo: async () => {
+    const res = await apiFetch('/api/v1/system/storage-info', {
+      headers: getAuthHeaders()
+    });
+    return parseSafeJson(res);
   }
 };
 

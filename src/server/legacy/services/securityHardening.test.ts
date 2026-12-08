@@ -1054,9 +1054,19 @@ describe('Full Security Hardening Verification Suite', () => {
 
         // Verify custom public URL is respected in quick-key response
         const tokenA = signUserToken({ id: USER_A_ID, email: USER_A_EMAIL, role: 'user' });
+        const adminToken = signUserToken({ id: ADMIN_ID, email: ADMIN_EMAIL, role: 'admin' });
         const qk = await callApp('GET', '/api/auth/quick-key', { Authorization: `Bearer ${tokenA}` });
         expect(qk.status).toBe(200);
         expect(qk.body.baseUrl).toBe('https://mycdn.example.com');
+
+        // Verify /api/v1/system/storage-info is restricted strictly to admin
+        expect((await callApp('GET', '/api/v1/system/storage-info')).status).toBe(401);
+        expect((await callApp('GET', '/api/v1/system/storage-info', { Authorization: `Bearer ${tokenA}` })).status).toBe(403);
+        const sysInfo = await callApp('GET', '/api/v1/system/storage-info', { Authorization: `Bearer ${adminToken}` });
+        expect(sysInfo.status).toBe(200);
+        expect(sysInfo.body.storageMode).toBe('local');
+        expect(sysInfo.body.publicUrl).toBe('https://mycdn.example.com');
+        expect(sysInfo.body.localDiskRoot.startsWith(tmpRoot)).toBe(true);
 
         // Verify 206 Partial Content streaming directly from configured disk path
         const rangeRes = await handleLegacy(

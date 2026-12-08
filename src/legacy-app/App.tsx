@@ -20,6 +20,7 @@ import { ImagePreviewModal } from './components/ImagePreviewModal.js';
 import { AudioPlayerModal } from './components/AudioPlayerModal.js';
 import { AuthModal } from './components/AuthModal.js';
 import { ServerConfigModal } from './components/ServerConfigModal.js';
+import { ServerSetupHub } from './components/ServerSetupHub.js';
 import { PullToRefresh } from './components/PullToRefresh.js';
 import { AutoQualityBanner } from './components/AutoQualityBanner.js';
 import { MediaFile } from './types.js';
@@ -248,6 +249,7 @@ function MainLayout() {
                 onNavigateToUpload={() => setActiveTab('upload')}
                 onNavigateToLibrary={() => setActiveTab('library')}
                 onNavigateToConnect={() => setActiveTab('connect')}
+                onNavigateToPcSetup={() => setActiveTab('pc-setup')}
                 onSelectVideo={(item) => setSelectedVideo(item)}
                 onSelectImage={(item) => setSelectedImage(item)}
                 onSelectAudio={(item) => setSelectedAudio(item)}
@@ -255,6 +257,8 @@ function MainLayout() {
             )}
 
             {(activeTab === 'connect' || activeTab === 'easyconnect' || activeTab === 'api') && <ConnectHub />}
+
+            {activeTab === 'pc-setup' && <ServerSetupHub />}
 
             {activeTab === 'library' && (
               <MediaLibrary
