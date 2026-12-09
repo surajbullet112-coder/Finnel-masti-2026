@@ -2,32 +2,26 @@
 title MastiBase Computer Server (Local Disk Edition)
 setlocal enabledelayedexpansion
 
-REM Include current folder and C:\nodejs so portable Node.js ZIPs work immediately
+REM Look for node.exe in current folder, nodejs subfolder, and standard C:\ paths
 set "PATH=%~dp0;%~dp0nodejs;C:\nodejs;C:\Program Files\nodejs;%PATH%"
 
 where node >nul 2>nul
 if errorlevel 1 (
-  echo [ERROR] Node.js computer me install nahi hai!
-  echo Windows 7 ke liye VxKex + Node.js ya Node-Legacy Win7 ZIP use karein.
-  pause
-  exit /b 1
+  echo [MastiBase] node.exe nahi mila. C:\nodejs mein check kar rahe hain...
+  if exist "C:\nodejs\node.exe" (
+    set "PATH=C:\nodejs;%PATH%"
+  ) else (
+    echo.
+    echo [ERROR] Node.js nahi mila! 
+    echo Kripya Alex313031 node-legacy ZIP ki files ishi folder me rakhein.
+    echo.
+    pause
+    exit /b 1
+  )
 )
 
 REM Allow Node.js builds to bypass platform OS version check on Windows 7 SP1
 set NODE_SKIP_PLATFORM_CHECK=1
-
-node -v >nul 2>nul
-if errorlevel 1 (
-  echo.
-  echo [ERROR] Ye node.exe aapke Windows 7 par nahi chal pa raha hai!
-  echo Agar "GetSystemTimePreciseAsFileTime / KERNEL32.dll" error aaya hai:
-  echo   1^) VxKex install karein: https://github.com/i486/VxKex/releases
-  echo      Phir node.exe par Right-Click ^> Properties ^> VxKex ^> Enable karein.
-  echo   2^) YA Node-Legacy Win7 ZIP use karein: https://github.com/Alex313031/node-legacy/releases
-  echo.
-  pause
-  exit /b 1
-)
 
 if "%PORT%"=="" set PORT=3000
 if "%HOST%"=="" set HOST=0.0.0.0
@@ -50,13 +44,7 @@ if not exist "%MASTIBASE_DATA_DIR%\state" mkdir "%MASTIBASE_DATA_DIR%\state"
 
 REM Auto-install dependencies on first run
 if not exist "%~dp0node_modules" (
-  where npm >nul 2>nul
-  if errorlevel 1 (
-    echo [ERROR] npm nahi mila! Node.js ZIP ki saari files ^(node_modules + npm.cmd^) is folder me extract karein.
-    pause
-    exit /b 1
-  )
-  echo [MastiBase] Pehli baar setup ho raha hai ^(npm install^)... thoda wait karein...
+  echo [MastiBase] Pehli baar setup ho raha hai (npm install)... thoda wait karein...
   pushd "%~dp0"
   call npm install --no-audit --no-fund
   popd
